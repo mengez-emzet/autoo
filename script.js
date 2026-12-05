@@ -689,7 +689,7 @@
       var m = buildMessage();
       if (!m.ok) { formError.hidden = false; return; }
       formError.hidden = true;
-      window.open("https://wa.me/263773963182?text=" + encodeURIComponent(m.text), "_blank", "noopener");
+      window.open("https://wa.me/263782406918?text=" + encodeURIComponent(m.text), "_blank", "noopener");
       toast("Opening WhatsApp");
     });
   }
@@ -716,59 +716,75 @@
   /* Home page: find your service */
   var opts = $all(".opt");
   var result = $("#finderResult");
+  var finderSelect = $("#finderSelect");
+
+  // Helper function to show the result
+  function showFinderResult(svc, why) {
+    result.innerHTML = '<h3></h3><p></p><a class="btn btnred" href="contact.html">Request this service</a>';
+    $("h3", result).textContent = svc;
+    $("p", result).textContent = why;
+    $("a", result).setAttribute("href", "contact.html?service=" + encodeURIComponent(svc));
+    result.classList.remove("pop");
+    void result.offsetWidth;
+    result.classList.add("pop");
+  }
+
+  // Desktop chips
   opts.forEach(function (o) {
     o.addEventListener("click", function () {
       opts.forEach(function (x) { x.classList.toggle("on", x === o); });
-      var svc = o.getAttribute("data-svc");
-      result.innerHTML = '<h3></h3><p></p><a class="btn btnred" href="contact.html">Request this service</a>';
-      $("h3", result).textContent = svc;
-      $("p", result).textContent = o.getAttribute("data-why");
-      $("a", result).setAttribute("href", "contact.html?service=" + encodeURIComponent(svc));
-      result.classList.remove("pop");
-      void result.offsetWidth;
-      result.classList.add("pop");
+      showFinderResult(o.getAttribute("data-svc"), o.getAttribute("data-why"));
+      // Reset the mobile select if someone clicks a chip on desktop
+      if (finderSelect) finderSelect.value = o.textContent.trim();
     });
   });
+
+  // Mobile dropdown
+  if (finderSelect) {
+    finderSelect.addEventListener("change", function () {
+      var selectedOpt = this.options[this.selectedIndex];
+      if (!selectedOpt.value) return; // Ignore placeholder
+      var svc = selectedOpt.getAttribute("data-svc");
+      var why = selectedOpt.getAttribute("data-why");
+      showFinderResult(svc, why);
+      
+      // Update the desktop chips visually in case the user switches back
+      opts.forEach(function (x) {
+        x.classList.toggle("on", x.textContent.trim() === selectedOpt.value);
+      });
+    });
+  }
 
   /* Footer year */
   var year = $("#year");
   if (year) year.textContent = new Date().getFullYear();
 })();
 
-  /* ===== Cookie Consent Banner ===== */
-  var cookieConsent = localStorage.getItem('autohubCookieConsent');
-
-  // Only show the banner if they haven't made a choice yet
-  if (!cookieConsent) {
-    var banner = document.createElement('div');
-    banner.className = 'cookie-banner';
-    banner.innerHTML = `
-      <p>We use cookies to analyze traffic and improve your experience. By clicking "Accept", you consent to our use of cookies as described in our <a href="privacy.html">Privacy Policy</a>.</p>
-      <div class="cookie-btns">
-        <button class="cookie-btn deny" id="cookieDeny">Deny</button>
-        <button class="cookie-btn accept" id="cookieAccept">Accept</button>
-      </div>
-    `;
+/* Cookie choice: analytics stays off until the visitor accepts. The choice can be changed from the Privacy page. */
+(function () {
+  "use strict";
+  var KEY = "autohubCookieConsent";
+  var banner = null;
+  function get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function set(v) { try { if (v) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); } catch (e) {} }
+  function analytics(on) { if (typeof gtag === "function") gtag("consent", "update", { analytics_storage: on ? "granted" : "denied" }); }
+  function hide() { if (banner) banner.classList.remove("show"); }
+  function build() {
+    banner = document.createElement("div");
+    banner.className = "cookie-banner";
+    banner.setAttribute("role", "region");
+    banner.setAttribute("aria-label", "Cookie choice");
+    banner.innerHTML = '<p>We use cookies to analyze traffic and improve your experience. By clicking "Accept", you consent to our use of cookies as described in our <a href="privacy.html">Privacy Policy</a>.</p>' +
+      '<div class="cookie-btns"><button type="button" class="cookie-btn deny" id="cookieDeny">Deny</button><button type="button" class="cookie-btn accept" id="cookieAccept">Accept</button></div>';
     document.body.appendChild(banner);
-
-    // Small delay before showing so it slides in nicely after page load
-    setTimeout(function () { banner.classList.add('show'); }, 1500);
-
-    // Handle Accept
-    document.getElementById('cookieAccept').addEventListener('click', function () {
-      localStorage.setItem('autohubCookieConsent', 'accepted');
-      banner.classList.remove('show');
-      
-      // Tell Google Analytics it's allowed to track
-      if (typeof gtag === 'function') {
-        gtag('consent', 'update', { 'analytics_storage': 'granted' });
-      }
-    });
-
-    // Handle Deny
-    document.getElementById('cookieDeny').addEventListener('click', function () {
-      localStorage.setItem('autohubCookieConsent', 'denied');
-      banner.classList.remove('show');
-      // Google Analytics remains denied by default
-    });
+    document.getElementById("cookieAccept").addEventListener("click", function () { set("accepted"); analytics(true); hide(); });
+    document.getElementById("cookieDeny").addEventListener("click", function () { set("denied"); analytics(false); hide(); });
   }
+  function show(delay) {
+    if (!banner) build();
+    setTimeout(function () { banner.classList.add("show"); }, delay);
+  }
+  if (!get()) show(1500);
+  var reset = document.getElementById("cookieReset");
+  if (reset) reset.addEventListener("click", function () { set(null); analytics(false); show(50); });
+})();

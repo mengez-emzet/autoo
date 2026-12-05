@@ -153,9 +153,15 @@
   
       /* ---------- products list ---------- */
       function loadProducts() {
-        fs.getDocs(fs.query(fs.collection(db, "products"), fs.orderBy("createdAt", "desc"))).then(function (snap) {
+        fs.getDocs(fs.collection(db, "products")).then(function (snap) {
           products = [];
           snap.forEach(function (d) { var x = d.data(); x.id = d.id; products.push(x); });
+          /* Newest first. Sorted here so a product without a date still shows in the list. */
+          products.sort(function (a, b) {
+            var ta = a.createdAt && typeof a.createdAt.seconds === "number" ? a.createdAt.seconds : 0;
+            var tb = b.createdAt && typeof b.createdAt.seconds === "number" ? b.createdAt.seconds : 0;
+            return tb - ta;
+          });
           renderList(); fillCategories();
         }).catch(function () { toast("Could not load the products."); });
       }
@@ -181,6 +187,7 @@
           var p = products.filter(function (x) { return x.id === id; })[0];
           if (p && window.confirm('Delete "' + p.name + '"? This cannot be undone.')) {
             fs.deleteDoc(fs.doc(db, "products", id)).then(function () {
+              try { sessionStorage.removeItem("autohubProducts"); } catch (e) {}
               toast("Product deleted"); if (editing && editing.id === id) resetForm(); loadProducts();
             }, function () { toast("Could not delete. Check you are signed in as an admin."); });
           }
@@ -245,7 +252,7 @@
         [["OEM standard", "Designed according to original vehicle data"], ["Easy installation", "Fits without cutting or reworking the part"]].forEach(function (f) { featRow(f[0], f[1]); });
         $("#formTitle").textContent = "Add a product";
         show($("#cancelBtn"), false); $("#saveBtn").textContent = "Save product";
-        $("#imgHint").textContent = "Use a clear picture. Body kit parts look best wide (landscape). Car care products look best tall (portrait). It is resized automatically.";
+        $("#imgHint").textContent = "Use a clear picture. Body kit parts look best wide (landscape). Car care products look best tall (portrait). It is resized and compressed automatically.";
         formError(""); syncGroup();
       }
       $("#newBtn").addEventListener("click", function () { resetForm(); form.scrollIntoView({ behavior: "smooth", block: "start" }); $("#fName").focus(); });
@@ -296,12 +303,13 @@
         if (file.size > 15 * 1024 * 1024) { formError("That picture is too large. Choose one under 15 MB."); this.value = ""; return; }
         formError("");
         loadBitmap(file).then(function (img) {
-          var max = 1000, q = 0.85, out = shrink(img, max, q);
-          while (out.length > 700000 && (q > 0.45 || max > 500)) {
-            if (q > 0.45) q -= 0.1; else max -= 150;
+          /* Keep pictures small: every visitor downloads them. Aim for about 150 KB. */
+          var max = 800, q = 0.8, out = shrink(img, max, q);
+          while (out.length > 150000 && (q > 0.5 || max > 480)) {
+            if (q > 0.5) q -= 0.1; else max -= 80;
             out = shrink(img, max, q);
           }
-          if (out.length > 800000) { formError("That picture is too detailed to store. Try a smaller one."); return; }
+          if (out.length > 260000) { formError("That picture is too detailed to store. Try a simpler or smaller one."); return; }
           imageData = out; drawPreview();
         }).catch(function () { formError("That picture could not be read. Try another one."); });
       });
@@ -328,6 +336,7 @@
           op = fs.addDoc(fs.collection(db, "products"), d);
         }
         op.then(function () {
+          try { sessionStorage.removeItem("autohubProducts"); } catch (e) {}
           toast(editing ? "Changes saved" : "Product added. It is now on the Products page.");
           resetForm(); loadProducts();
         }, function () { formError("Could not save. Check you are signed in as an admin and that firestore.rules are published."); })

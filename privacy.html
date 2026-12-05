@@ -6,16 +6,35 @@
   <title>Privacy Policy | AutoHub Harare</title>
   <meta name="description" content="How AutoHub handles your data: what we collect, how we use it, cookies and your choices. Read our privacy policy for details.">
   <meta name="theme-color" content="#0a0a0a">
-  <meta name="google-site-verification" content="YOUR_GOOGLE_SITE_VERIFICATION_CODE">
+  <link rel="canonical" href="https://autohub.co.zw/privacy.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AutoHub">
+  <meta property="og:title" content="Privacy Policy | AutoHub Harare">
+  <meta property="og:description" content="How AutoHub handles your data: what we collect, how we use it, cookies and your choices. Read our privacy policy for details.">
+  <meta property="og:url" content="https://autohub.co.zw/privacy.html">
+  <meta property="og:image" content="https://autohub.co.zw/images/og-share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Privacy Policy | AutoHub Harare">
+  <meta name="twitter:description" content="How AutoHub handles your data: what we collect, how we use it, cookies and your choices. Read our privacy policy for details.">
+  <meta name="twitter:image" content="https://autohub.co.zw/images/og-share.jpg">
   <meta name="robots" content="index, follow">
   <link rel="icon" href="images/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Rajdhani:wght@600;700&family=Orbitron:wght@700;800&family=Outfit:wght@300..700&display=swap">
   <link rel="stylesheet" href="styles.css">
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-X2MT2DSR04"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
+    gtag('consent', 'default', { 'analytics_storage': 'denied' });
     gtag('js', new Date());
-    gtag('config', 'G-XXXXXXXXXX');
+    gtag('config', 'G-X2MT2DSR04');
+    try {
+      if (localStorage.getItem('autohubCookieConsent') === 'accepted') {
+        gtag('consent', 'update', { 'analytics_storage': 'granted' });
+      }
+    } catch (e) {}
   </script>
   <script>
     (function () {
@@ -82,7 +101,7 @@
             <li><strong>Enquiry details you give us:</strong> your name, vehicle details, the services you select and your message. These are sent to us through WhatsApp when you submit the quote form.</li>
             <li><strong>Enquiry list data:</strong> products you add to your enquiry list are stored in your own browser (localStorage) on your device. They are not sent to us until you choose to send them on WhatsApp.</li>
             <li><strong>Usage information:</strong> pages visited, approximate location, device and browser type, collected through Google Analytics as described below.</li>
-            <li><strong>Admin sign-in:</strong> if you are an authorised AutoHub admin, Firebase Authentication is used to verify your account. This does not apply to ordinary visitors.</li>
+            <li><strong>Admin sign in:</strong> if you are an authorised AutoHub admin, Firebase Authentication is used to verify your account. This does not apply to ordinary visitors.</li>
           </ul>
 
           <h2>How we use your information</h2>
@@ -97,13 +116,14 @@
           <p>When you press a WhatsApp link or the quote form button, the message is opened in WhatsApp (owned by Meta) and sent from your own account. WhatsApp's own privacy policy applies to that conversation. We only see the message once you send it.</p>
 
           <h2>Cookies and analytics</h2>
-          <p>We use Google Analytics (GA4) to understand how visitors use the site. Google Analytics sets cookies and similar identifiers. You can read more at <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google's privacy policy</a>. You can block analytics by using your browser's cookie controls or an opt-out add-on.</p>
+          <p>We use Google Analytics (GA4) to understand how visitors use the site. Google Analytics sets cookies and similar identifiers. You can read more at <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google's privacy policy</a>. Analytics is switched off until you press Accept on the cookie notice. If you press Deny, no analytics cookies are used. You can also block analytics with your browser's cookie controls or an opt out add on.</p>
+          <p><button type="button" class="btn btnghost cookiereset" id="cookieReset">Change my cookie choice</button></p>
           <p>The site also stores a small theme preference (<code>autohubTheme</code>) in your browser so your light or dark choice is remembered. This is not shared with anyone.</p>
 
           <h2>Product images added from the dashboard</h2>
           <p>Product listings shown on the Products page may come from a Firebase Firestore database operated by AutoHub. Public visitors can read these listings but cannot change them. Images uploaded through the admin dashboard are resized in the browser and stored with the listing.</p>
 
-          <h2>Third-party services</h2>
+          <h2>Third party services</h2>
           <ul>
             <li>Google Analytics (usage measurement)</li>
             <li>Google Search Console (search performance)</li>
