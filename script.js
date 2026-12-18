@@ -692,6 +692,18 @@
       window.open("https://wa.me/263782406918?text=" + encodeURIComponent(m.text), "_blank", "noopener");
       toast("Opening WhatsApp");
     });
+
+    /* Same message by email, sent to the sales inbox */
+    var emailBtn = $("#sendEmail");
+    if (emailBtn) {
+      emailBtn.addEventListener("click", function () {
+        var m = buildMessage();
+        if (!m.ok) { formError.hidden = false; return; }
+        formError.hidden = true;
+        window.location.href = "mailto:sales@autohubzim.co.zw?subject=" + encodeURIComponent("Quote request from the website") + "&body=" + encodeURIComponent(m.text);
+        toast("Opening your email app");
+      });
+    }
   }
 
   /* Letter by letter page titles */
